@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, Final
+from typing import Annotated, Final, Literal
 
 import typer
 from rich.console import Console
@@ -66,7 +66,7 @@ LIST_HINT: Final = "Use 'kilm config list' to see available libraries."
 def list_config(
     *,
     library_type: Annotated[
-        str,
+        Literal["github", "cloud", "all"],
         typer.Option(
             "--type",
             help="Type of libraries to list"
@@ -242,7 +242,7 @@ def set_default(
     ] = None,
     *,
     library_type: Annotated[
-        str,
+        Literal["github", "cloud"],
         typer.Option(
             "--type",
             help="Type of library to set as default"
@@ -319,7 +319,7 @@ def remove(
     library_name: Annotated[str, typer.Argument(help="Name of library to remove")],
     *,
     library_type: Annotated[
-        str,
+        Literal["github", "cloud", "all"],
         typer.Option(
             "--type",
             help="Type of library to remove (all=remove from both types)",
