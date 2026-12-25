@@ -51,6 +51,30 @@ def invoke(*args: str, user_input: str | None = None) -> Result:
     return CliRunner().invoke(config_app, list(args), input=user_input)
 
 
+@pytest.mark.parametrize(
+    ("args", "choices"),
+    [
+        (("list", "--type", "nope"), ("github", "cloud", "all")),
+        (("set-default", "--type", "nope"), ("github", "cloud")),
+        (("set-default", "--type", "all"), ("github", "cloud")),
+        (("remove", "test-github-lib", "--type", "nope"), ("github", "cloud", "all")),
+    ],
+)
+def test_invalid_library_type_is_usage_error(
+    config_file: Path, args: tuple[str, ...], choices: tuple[str, ...]
+) -> None:
+    """Invalid type filters show valid choices and leave the configuration alone."""
+    before = config_file.read_bytes()
+
+    result = invoke(*args)
+
+    assert result.exit_code == 2
+    assert "--type" in result.output
+    assert all(choice in result.output for choice in choices)
+    assert "kilm add-3d" not in result.output
+    assert config_file.read_bytes() == before
+
+
 @pytest.mark.usefixtures("config_file")
 def test_list_shows_both_types_and_the_default() -> None:
     """The table lists each type and marks the default library."""
